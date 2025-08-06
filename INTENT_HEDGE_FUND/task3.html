@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientific Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .calculator-button {
+            transition: all 0.2s ease;
+        }
+        .calculator-button:active {
+            transform: scale(0.95);
+        }
+        .display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .scientific-panel {
+            transition: all 0.3s ease;
+        }
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: #ccc;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .toggle-switch.active {
+            background: #4f46e5;
+        }
+        .toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(30px);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl p-6 w-full max-w-4xl">
+        <!-- Header with Toggle -->
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-2xl font-bold text-gray-800">Calculator</h1>
+            <div class="flex items-center gap-3">
+                <span class="text-sm font-medium text-gray-600">Basic</span>
+                <div class="toggle-switch" id="modeToggle" onclick="toggleMode()">
+                    <div class="toggle-slider"></div>
+                </div>
+                <span class="text-sm font-medium text-gray-600">Scientific</span>
+            </div>
+        </div>
+
+        <!-- Display -->
+        <div class="display rounded-2xl p-6 mb-6 text-right">
+            <div id="previous-operand" class="text-white text-opacity-70 text-sm h-6 overflow-hidden"></div>
+            <div id="current-operand" class="text-white text-3xl font-semibold min-h-12 flex items-end justify-end">0</div>
+        </div>
+
+        <div class="flex gap-6">
+            <!-- Scientific Panel -->
+            <div id="scientific-panel" class="scientific-panel w-64 opacity-0 pointer-events-none overflow-hidden" style="width: 0;">
+                <div class="grid grid-cols-4 gap-2">
+                    <!-- Row 1 -->
+                    <button onclick="calculator.scientificFunction('sin')" class="calculator-button bg-indigo-400 hover:bg-indigo-500 text-white font-medium py-3 px-2 rounded-lg text-sm">sin</button>
+                    <button onclick="calculator.scientificFunction('cos')" class="calculator-button bg-indigo-400 hover:bg-indigo-500 text-white font-medium py-3 px-2 rounded-lg text-sm">cos</button>
+                    <button onclick="calculator.scientificFunction('tan')" class="calculator-button bg-indigo-400 hover:bg-indigo-500 text-white font-medium py-3 px-2 rounded-lg text-sm">tan</button>
+                    <button onclick="calculator.scientificFunction('log')" class="calculator-button bg-indigo-400 hover:bg-indigo-500 text-white font-medium py-3 px-2 rounded-lg text-sm">log</button>
+                    
+                    <!-- Row 2 -->
+                    <button onclick="calculator.scientificFunction('asin')" class="calculator-button bg-indigo-300 hover:bg-indigo-400 text-white font-medium py-3 px-2 rounded-lg text-sm">sin⁻¹</button>
+                    <button onclick="calculator.scientificFunction('acos')" class="calculator-button bg-indigo-300 hover:bg-indigo-400 text-white font-medium py-3 px-2 rounded-lg text-sm">cos⁻¹</button>
+                    <button onclick="calculator.scientificFunction('atan')" class="calculator-button bg-indigo-300 hover:bg-indigo-400 text-white font-medium py-3 px-2 rounded-lg text-sm">tan⁻¹</button>
+                    <button onclick="calculator.scientificFunction('ln')" class="calculator-button bg-indigo-400 hover:bg-indigo-500 text-white font-medium py-3 px-2 rounded-lg text-sm">ln</button>
+                    
+                    <!-- Row 3 -->
+                    <button onclick="calculator.scientificFunction('sqrt')" class="calculator-button bg-green-400 hover:bg-green-500 text-white font-medium py-3 px-2 rounded-lg text-sm">√</button>
+                    <button onclick="calculator.chooseOperation('^')" class="calculator-button bg-green-400 hover:bg-green-500 text-white font-medium py-3 px-2 rounded-lg text-sm">x^y</button>
+                    <button onclick="calculator.scientificFunction('square')" class="calculator-button bg-green-400 hover:bg-green-500 text-white font-medium py-3 px-2 rounded-lg text-sm">x²</button>
+                    <button onclick="calculator.scientificFunction('factorial')" class="calculator-button bg-green-400 hover:bg-green-500 text-white font-medium py-3 px-2 rounded-lg text-sm">x!</button>
+                    
+                    <!-- Row 4 -->
+                    <button onclick="calculator.appendNumber('π')" class="calculator-button bg-purple-400 hover:bg-purple-500 text-white font-medium py-3 px-2 rounded-lg text-sm">π</button>
+                    <button onclick="calculator.appendNumber('e')" class="calculator-button bg-purple-400 hover:bg-purple-500 text-white font-medium py-3 px-2 rounded-lg text-sm">e</button>
+                    <button onclick="calculator.chooseOperation('%')" class="calculator-button bg-purple-400 hover:bg-purple-500 text-white font-medium py-3 px-2 rounded-lg text-sm">%</button>
+                    <button onclick="calculator.scientificFunction('abs')" class="calculator-button bg-purple-400 hover:bg-purple-500 text-white font-medium py-3 px-2 rounded-lg text-sm">|x|</button>
+                </div>
+            </div>
+
+            <!-- Basic Calculator -->
+            <div class="flex-1">
+                <div class="grid grid-cols-4 gap-3">
+                    <!-- Row 1 -->
+                    <button onclick="calculator.clear()" class="calculator-button bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-4 px-4 rounded-xl text-lg">AC</button>
+                    <button onclick="calculator.delete()" class="calculator-button bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-4 px-4 rounded-xl text-lg">⌫</button>
+                    <button onclick="calculator.chooseOperation('÷')" class="calculator-button bg-orange-400 hover:bg-orange-500 text-white font-semibold py-4 px-4 rounded-xl text-lg">÷</button>
+                    <button onclick="calculator.chooseOperation('×')" class="calculator-button bg-orange-400 hover:bg-orange-500 text-white font-semibold py-4 px-4 rounded-xl text-lg">×</button>
+
+                    <!-- Row 2 -->
+                    <button onclick="calculator.appendNumber('7')" class="calculator-button bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-4 px-4 rounded-xl text-lg">7</button>
+                    <button onclick="calculator.appendNumber('8')" class="calculator-button bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-4 px-4 rounded-xl text-lg">8</button>
+                    <button onclick="calculator.appendNumber('9')" class="calculator-button bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-4 px-4 rounded-xl text-lg">9</button>
+                    <button onclick="calculator.chooseOperation('-')" class="calculator-button bg-orange-400 hover:bg-orange-500 text-white font-semibold py-4 px-4 rounded-xl text-lg">-</button>
+
+                    <!-- Row 3 -->
+                    <button onclick="calculator.appendNumber('4')" class="calculator-button bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-4 px-4 rounded-xl text-lg">4</button>
+                    <button onclick="calculator.appendNumber('5')" class="calculator-button bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-4 px-4 rounded-xl text-lg">5</button>
+                    <button onclick="calculator.appendNumber('6')" class="calculator-button bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-4 px-4 rounded-xl text-lg">6</button>
+                    <button onclick="calculator.chooseOperation('+')" class="calculator-button bg-orange-400 hover:bg-orange-500 text-white font-semibold py-4 px-4 rounded-xl text-lg">+</button>
+
+                    <!-- Row 4 -->
+                    <button onclick="calculator.appendNumber('1')" class="calculator-button bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-4 px-4 rounded-xl text-lg">1</button>
+                    <button onclick="calculator.appendNumber('2')" class="calculator-button bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-4 px-4 rounded-xl text-lg">2</button>
+                    <button onclick="calculator.appendNumber('3')" class="calculator-button bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-4 px-4 rounded-xl text-lg">3</button>
+                    <button onclick="calculator.compute()" class="calculator-button bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-4 rounded-xl text-lg row-span-2">=</button>
+
+                    <!-- Row 5 -->
+                    <button onclick="calculator.appendNumber('0')" class="calculator-button bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-4 px-4 rounded-xl text-lg col-span-2">0</button>
+                    <button onclick="calculator.appendNumber('.')" class="calculator-button bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-4 px-4 rounded-xl text-lg">.</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isScientificMode = false;
+
+        function toggleMode() {
+            const toggle = document.getElementById('modeToggle');
+            const panel = document.getElementById('scientific-panel');
+            
+            isScientificMode = !isScientificMode;
+            
+            if (isScientificMode) {
+                toggle.classList.add('active');
+                panel.style.width = '256px';
+                panel.classList.remove('opacity-0', 'pointer-events-none');
+                panel.classList.add('opacity-100');
+            } else {
+                toggle.classList.remove('active');
+                panel.style.width = '0';
+                panel.classList.add('opacity-0', 'pointer-events-none');
+                panel.classList.remove('opacity-100');
+            }
+        }
+
+        class Calculator {
+            constructor(previousOperandTextElement, currentOperandTextElement) {
+                this.previousOperandTextElement = previousOperandTextElement;
+                this.currentOperandTextElement = currentOperandTextElement;
+                this.clear();
+            }
+
+            clear() {
+                this.currentOperand = '';
+                this.previousOperand = '';
+                this.operation = undefined;
+                this.updateDisplay();
+            }
+
+            delete() {
+                this.currentOperand = this.currentOperand.toString().slice(0, -1);
+                if (this.currentOperand === '') {
+                    this.currentOperand = '0';
+                }
+                this.updateDisplay();
+            }
+
+            appendNumber(number) {
+                if (number === 'π') {
+                    this.currentOperand = Math.PI.toString();
+                    this.updateDisplay();
+                    return;
+                }
+                if (number === 'e') {
+                    this.currentOperand = Math.E.toString();
+                    this.updateDisplay();
+                    return;
+                }
+                if (number === '.' && this.currentOperand.includes('.')) return;
+                if (this.currentOperand === '0' && number !== '.') {
+                    this.currentOperand = number.toString();
+                } else {
+                    this.currentOperand = this.currentOperand.toString() + number.toString();
+                }
+                this.updateDisplay();
+            }
+
+            chooseOperation(operation) {
+                if (this.currentOperand === '') return;
+                if (this.previousOperand !== '') {
+                    this.compute();
+                }
+                this.operation = operation;
+                this.previousOperand = this.currentOperand;
+                this.currentOperand = '';
+                this.updateDisplay();
+            }
+
+            scientificFunction(func) {
+                const current = parseFloat(this.currentOperand);
+                if (isNaN(current)) return;
+
+                let result;
+                switch (func) {
+                    case 'sin':
+                        result = Math.sin(current * Math.PI / 180); // Convert to radians
+                        break;
+                    case 'cos':
+                        result = Math.cos(current * Math.PI / 180);
+                        break;
+                    case 'tan':
+                        result = Math.tan(current * Math.PI / 180);
+                        break;
+                    case 'asin':
+                        result = Math.asin(current) * 180 / Math.PI; // Convert to degrees
+                        break;
+                    case 'acos':
+                        result = Math.acos(current) * 180 / Math.PI;
+                        break;
+                    case 'atan':
+                        result = Math.atan(current) * 180 / Math.PI;
+                        break;
+                    case 'log':
+                        result = Math.log10(current);
+                        break;
+                    case 'ln':
+                        result = Math.log(current);
+                        break;
+                    case 'sqrt':
+                        result = Math.sqrt(current);
+                        break;
+                    case 'square':
+                        result = current * current;
+                        break;
+                    case 'factorial':
+                        if (current < 0 || current !== Math.floor(current)) {
+                            alert('Factorial is only defined for non-negative integers');
+                            return;
+                        }
+                        result = this.factorial(current);
+                        break;
+                    case 'abs':
+                        result = Math.abs(current);
+                        break;
+                    default:
+                        return;
+                }
+
+                this.currentOperand = result.toString();
+                this.updateDisplay();
+            }
+
+            factorial(n) {
+                if (n === 0 || n === 1) return 1;
+                let result = 1;
+                for (let i = 2; i <= n; i++) {
+                    result *= i;
+                }
+                return result;
+            }
+
+            compute() {
+                let computation;
+                const prev = parseFloat(this.previousOperand);
+                const current = parseFloat(this.currentOperand);
+                if (isNaN(prev) || isNaN(current)) return;
+
+                switch (this.operation) {
+                    case '+':
+                        computation = prev + current;
+                        break;
+                    case '-':
+                        computation = prev - current;
+                        break;
+                    case '×':
+                        computation = prev * current;
+                        break;
+                    case '÷':
+                        if (current === 0) {
+                            alert('Cannot divide by zero!');
+                            return;
+                        }
+                        computation = prev / current;
+                        break;
+                    case '^':
+                        computation = Math.pow(prev, current);
+                        break;
+                    case '%':
+                        computation = prev % current;
+                        break;
+                    default:
+                        return;
+                }
+
+                this.currentOperand = computation;
+                this.operation = undefined;
+                this.previousOperand = '';
+                this.updateDisplay();
+            }
+
+            getDisplayNumber(number) {
+                const stringNumber = number.toString();
+                const integerDigits = parseFloat(stringNumber.split('.')[0]);
+                const decimalDigits = stringNumber.split('.')[1];
+                let integerDisplay;
+                if (isNaN(integerDigits)) {
+                    integerDisplay = '';
+                } else {
+                    integerDisplay = integerDigits.toLocaleString('en', { maximumFractionDigits: 0 });
+                }
+                if (decimalDigits != null) {
+                    return `${integerDisplay}.${decimalDigits}`;
+                } else {
+                    return integerDisplay;
+                }
+            }
+
+            updateDisplay() {
+                if (this.currentOperand === '') {
+                    this.currentOperandTextElement.innerText = '0';
+                } else {
+                    this.currentOperandTextElement.innerText = this.getDisplayNumber(this.currentOperand);
+                }
+                
+                if (this.operation != null) {
+                    this.previousOperandTextElement.innerText = `${this.getDisplayNumber(this.previousOperand)} ${this.operation}`;
+                } else {
+                    this.previousOperandTextElement.innerText = '';
+                }
+            }
+        }
+
+        const previousOperandTextElement = document.getElementById('previous-operand');
+        const currentOperandTextElement = document.getElementById('current-operand');
+
+        const calculator = new Calculator(previousOperandTextElement, currentOperandTextElement);
+
+        // Keyboard support
+        document.addEventListener('keydown', function(event) {
+            if (event.key >= '0' && event.key <= '9' || event.key === '.') {
+                calculator.appendNumber(event.key);
+            }
+            if (event.key === '+' || event.key === '-') {
+                calculator.chooseOperation(event.key);
+            }
+            if (event.key === '*') {
+                calculator.chooseOperation('×');
+            }
+            if (event.key === '/') {
+                event.preventDefault();
+                calculator.chooseOperation('÷');
+            }
+            if (event.key === 'Enter' || event.key === '=') {
+                calculator.compute();
+            }
+            if (event.key === 'Backspace') {
+                calculator.delete();
+            }
+            if (event.key === 'Escape') {
+                calculator.clear();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96a7ba9e64293d2f',t:'MTc1NDQxMTk1MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
